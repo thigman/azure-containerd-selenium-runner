@@ -3,25 +3,76 @@ trigger: none
 pool:
   name: higman-local-hyperv-linux-agent
 
+variables:
+  LOCATION: eastus
+
 steps:
 - checkout: self
 
+# ✅ Basic sanity
 - script: |
     echo "Running on:"
     uname -a
     echo "User:"
     whoami
-  displayName: "Basic Agent Info"
+  displayName: "Agent Info"
 
+# ✅ Validate Ubuntu image exists
 - task: AzureCLI@2
-  displayName: "Test Azure Access"
+  displayName: "Validate Ubuntu Image"
   inputs:
-    azureSubscription: 'local-dev-sub'   # <-- change if needed
-    scriptType: 'bash'
-    scriptLocation: 'inlineScript'
+    azureSubscription: 'local-dev-sub'
+    scriptType: bash
+    scriptLocation: inlineScript
     inlineScript: |
-      echo "Logged into Azure"
-      az account show
+      az vm image list \
+        --publisher Canonical \
+        --offer 0001-com-ubuntu-server-jammy \
+        --sku 22_04-lts-gen2 \
+        --all \
+        --output table | head -n 20
 
-      echo "Listing resource groups..."
-      az group list --output table
+# ✅ Validate VM size exists in region
+- task: AzureCLI@2
+  displayName: "Validate VM Size"
+  inputs:
+    azureSubscription: 'local-dev-sub'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az vm list-sizes \
+        --location $LOCATION \
+        --query "[?name=='Standard_B2s']" \
+        --output table
+
+# # ✅ Prove Azure will accept deployment
+# - task: AzureCLI@2
+#   displayName: "Test VM Create (real proof)"
+#   inputs:
+#     azureSubscription: 'local-dev-sub'
+#     scriptType: bash
+#     scriptLocation: inlineScript
+#     inlineScript: |
+#       RG="rg-sku-test"
+#       VM_NAME="vm-sku-test-$RANDOM"
+
+#       az group create -n $RG -l $LOCATION
+
+#       az vm create \
+#         --resource-group $RG \
+#         --name $VM_NAME \
+#         --image Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:latest \
+#         --size Standard_B2s \
+#         --admin-username azureuser \
+#         --generate-ssh-keys
+
+# # ✅ Cleanup (important so you don’t leak VMs)
+# - task: AzureCLI@2
+#   displayName: "Cleanup Test RG"
+#   condition: always()
+#   inputs:
+#     azureSubscription: 'local-dev-sub'
+#     scriptType: bash
+#     scriptLocation: inlineScript
+#     inlineScript: |
+#       az group delete -n rg-sku-test --yes --no-wait
