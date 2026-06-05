@@ -7,9 +7,6 @@ This repo validates:
 - Azure CLI can authenticate
 - Azure resources can be queried
 
-Absolutely — let’s turn what you built into a **serious, polished, portfolio-quality README** 🚀
-
-This isn’t just documentation — this is something you can show recruiters, other engineers, or even use internally to explain a platform.
 
 ***
 
@@ -55,45 +52,45 @@ Results returned to pipeline logs
 
 ```
 
-┌────────────────────────────┐
-│ Azure DevOps Pipeline       │
-│                            │
-│ 1. Build container image   │
-│ 2. Push to ACR             │
-│ 3. Execute on VM           │
-└────────────┬───────────────┘
-↓
-┌────────────────────────────┐
-│ Azure Container Registry   │
-│ (ACR)                      │
-│ Stores container images    │
-└────────────┬───────────────┘
-↓
-┌────────────────────────────┐
-│ Azure Linux VM             │
-│                            │
-│ • containerd runtime       │
-│ • nerdctl CLI              │
-│ • Managed Identity         │
-│ • CNI networking           │
-│                            │
-│ Pulls and runs containers  │
-└────────────┬───────────────┘
-↓
-┌────────────────────────────┐
-│ Selenium Test Container    │
-│ (.NET 8 + Chrome Headless) │
-│                            │
-│ Executes browser tests     │
-└────────────┬───────────────┘
-↓
-┌────────────────────────────┐
-│ Pipeline Logs              │
-│                            │
-│ Structured test output     │
-│ PASS / FAIL results        │
-└────────────────────────────┘
-
+┌────────────────────────────────────┐
+│ Azure DevOps Pipeline              │
+│------------------------------------│
+│ 1. Build container image           │
+│ 2. Push image to ACR               │
+│ 3. Execute on VM                   │
+└────────────────────────────────────┘
+                  ↓
+┌────────────────────────────────────┐
+│ Azure Container Registry (ACR)     │
+│------------------------------------│
+│ Stores container images            │
+└────────────────────────────────────┘
+                  ↓
+┌────────────────────────────────────┐
+│ Azure Linux VM                     │
+│------------------------------------│
+│ • containerd runtime               │
+│ • nerdctl CLI                      │
+│ • Managed Identity                 │
+│ • CNI networking                   │
+│                                    │
+│ Pulls and runs containers          │
+└────────────────────────────────────┘
+                  ↓
+┌────────────────────────────────────┐
+│ Selenium Test Container            │
+│------------------------------------│
+│ (.NET 8 + Chrome Headless)         │
+│                                    │
+│ Executes browser tests             │
+└────────────────────────────────────┘
+                  ↓
+┌────────────────────────────────────┐
+│ Pipeline Logs                      │
+│------------------------------------│
+│ Structured test output             │
+│ PASS / FAIL results                │
+└────────────────────────────────────┘
 ```
 
 ---
@@ -144,13 +141,13 @@ nerdctl run selenium-test:latest
 
 ```
 
-### Example Tests
+### 🧪 Example Tests
 
-| Test Name | Description | Validation |
-|----------|------------|-----------|
-| Google Title | Navigate to Google | Title contains "Google" |
-| Bing Title | Navigate to Bing | Title contains "Bing" |
-| GitHub Title | Navigate to GitHub | Title contains "GitHub" |
+| Test Name                  | Description          | Expected Result                 |
+|----------------------------|----------------------|---------------------------------|
+| Google Title Validation    | Navigate to Google   | Title contains **"Google"**     |
+| Bing Title Validation      | Navigate to Bing     | Title contains **"Bing"**       |
+| GitHub Title Validation    | Navigate to GitHub   | Title contains **"GitHub"**     |
 
 ---
 
