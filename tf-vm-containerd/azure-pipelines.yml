@@ -33,14 +33,7 @@ steps:
         --account-name higmantfstate \
         --query "[0].value" -o tsv)
 
-      if [ -z "$STORAGE_KEY" ]; then
-        echo "❌ STORAGE KEY NOT FOUND"
-        exit 1
-      fi
-
-      echo "✅ Storage key retrieved"
-
-      echo "=== Terraform Init (FORCED backend config) ==="
+      echo "=== Terraform Init ==="
       terraform init -reconfigure \
         -backend-config="resource_group_name=rg-tfstate" \
         -backend-config="storage_account_name=higmantfstate" \
