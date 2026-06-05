@@ -6,33 +6,67 @@ pool:
 variables:
   ACR_NAME: higmanacr12345
   IMAGE_NAME: selenium-test
+  RESOURCE_GROUP: rg-vm-containerd
+  VM_NAME: vm-containerd-test
 
 steps:
 - checkout: self
 
-# ✅ Build + push using ACR (no Docker service connection needed)
+# ✅ Step 1 — Build & Push container using ACR
 - task: AzureCLI@2
-  displayName: Build and Push via ACR
+  displayName: Build and Push Selenium Container
   inputs:
     azureSubscription: 'local-dev-sub'
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
+      echo "=== BUILDING IMAGE IN ACR ==="
+
       az acr build \
         --registry $(ACR_NAME) \
         --image $(IMAGE_NAME):latest \
         selenium-test
 
-# ✅ Run container on VM
+      echo "=== IMAGE BUILD COMPLETE ==="
+
+# ✅ Step 2 — Run container on VM + capture output
 - task: AzureCLI@2
-  displayName: Run Selenium Test on VM
+  displayName: Run Selenium Tests on VM
   inputs:
     azureSubscription: 'local-dev-sub'
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      az vm run-command invoke \
-        --resource-group rg-vm-containerd \
-        --name vm-containerd-test \
+      echo "=== EXECUTING TEST CONTAINER ON VM ==="
+
+      OUTPUT=$(az vm run-command invoke \
+        --resource-group $(RESOURCE_GROUP) \
+        --name $(VM_NAME) \
         --command-id RunShellScript \
-        --scripts "sudo nerdctl run --rm $(ACR_NAME).azurecr.io/$(IMAGE_NAME):latest"
+        --scripts "
+          echo '--- LOGIN WITH MANAGED IDENTITY ---'
+          az login --identity
+
+          echo '--- LOGIN TO ACR ---'
+          az acr login --name $(ACR_NAME)
+
+          echo '--- RUNNING TEST CONTAINER ---'
+          sudo nerdctl run --rm $(ACR_NAME).azurecr.io/$(IMAGE_NAME):latest
+        " \
+        --query "value[0].message" \
+        -o tsv)
+
+      echo "=== RAW VM OUTPUT ==="
+      echo "$OUTPUT"
+
+      echo "=== EXTRACTING STDOUT ==="
+      echo "$OUTPUT" | sed -n '/\[stdout\]/,$p'
+
+      echo "=== CHECKING FOR FAILURES ==="
+
+      if echo "$OUTPUT" | grep -q "TEST RUN FAILED"; then
+        echo "❌ Tests failed!"
+        exit 1
+      fi
+
+      echo "✅ Tests completed successfully"
