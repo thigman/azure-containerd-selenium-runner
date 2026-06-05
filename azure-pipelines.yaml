@@ -1,4 +1,4 @@
-azure-pipelines.ymltrigger: none
+trigger: none
 
 pool:
   name: higman-local-hyperv-linux-agent
