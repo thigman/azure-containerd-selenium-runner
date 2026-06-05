@@ -12,7 +12,6 @@ This repo validates:
 
 # ✅ ✅ Full `README.md`
 
-You can copy/paste this directly:
 
 ***
 
