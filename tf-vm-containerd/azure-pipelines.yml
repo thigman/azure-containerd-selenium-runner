@@ -9,30 +9,20 @@ variables:
 steps:
 - checkout: self
 
-# Install Terraform (lightweight)
-- script: |
-    wget https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
-    unzip terraform_${TF_VERSION}_linux_amd64.zip
-    sudo mv terraform /usr/local/bin/
-    terraform -version
-  displayName: "Install Terraform"
-
-# Terraform init (uses your backend)
 - task: AzureCLI@2
-  displayName: "Terraform Init"
+  displayName: "Terraform Init & Apply"
   inputs:
     azureSubscription: 'local-dev-sub'
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
+      # install terraform locally
+      wget https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+      unzip terraform_${TF_VERSION}_linux_amd64.zip
+      chmod +x terraform
+      export PATH="$PWD:$PATH"
+
+      terraform -version
+
       terraform init
-
-# Terraform apply
-- task: AzureCLI@2
-  displayName: "Terraform Apply"
-  inputs:
-    azureSubscription: 'local-dev-sub'
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
       terraform apply -auto-approve
