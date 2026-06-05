@@ -101,3 +101,12 @@ resource "azurerm_linux_virtual_machine" "vm" {
   # ✅ containerd install via cloud-init
   custom_data = base64encode(file("cloud-init.yaml"))
 }
+
+# azure container registry
+resource "azurerm_container_registry" "acr" {
+  name                = "higmanacr12345" # must be globally unique
+  resource_group_name = azurerm_resource_group.rg.name
+  location            = azurerm_resource_group.rg.location
+  sku                 = "Basic"
+  admin_enabled       = true
+}
