@@ -6,6 +6,7 @@ packages:
   - wget
 
 runcmd:
+  # start containerd
   - systemctl enable containerd
   - systemctl start containerd
 
@@ -17,6 +18,14 @@ runcmd:
     tar -xvf nerdctl-${VERSION}-linux-amd64.tar.gz
     mv nerdctl /usr/local/bin/
 
-  # verify
-  - nerdctl --version || true
+  # install CNI plugins (REQUIRED for networking)
+  - |
+    mkdir -p /opt/cni/bin
+    CNI_VERSION=v1.4.0
+    cd /tmp
+    wget https://github.com/containernetworking/plugins/releases/download/${CNI_VERSION}/cni-plugins-linux-amd64-${CNI_VERSION}.tgz
+    tar -C /opt/cni/bin -xvf cni-plugins-linux-amd64-${CNI_VERSION}.tgz
+
+  # optional sanity check (won’t break build if fails early)
+  - nerdctl version || true
   - nerdctl run --rm hello-world || true
