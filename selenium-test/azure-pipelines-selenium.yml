@@ -10,16 +10,18 @@ variables:
 steps:
 - checkout: self
 
-# ✅ Build image
-- task: Docker@2
-  displayName: Build and Push Selenium Container
+# ✅ Build + push using ACR (no Docker service connection needed)
+- task: AzureCLI@2
+  displayName: Build and Push via ACR
   inputs:
-    containerRegistry: 'local-dev-sub'
-    repository: $(ACR_NAME).azurecr.io/$(IMAGE_NAME)
-    command: buildAndPush
-    Dockerfile: 'selenium-test/Dockerfile'
-    tags: |
-      latest
+    azureSubscription: 'local-dev-sub'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az acr build \
+        --registry $(ACR_NAME) \
+        --image $(IMAGE_NAME):latest \
+        selenium-test
 
 # ✅ Run container on VM
 - task: AzureCLI@2
