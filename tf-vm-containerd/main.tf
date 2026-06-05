@@ -1,9 +1,10 @@
+# Resource Group
 resource "azurerm_resource_group" "rg" {
   name     = "rg-vm-containerd"
   location = var.location
 }
 
-# NSG
+# Network Security Group (SSH open)
 resource "azurerm_network_security_group" "nsg" {
   name                = "vm-nsg"
   location            = azurerm_resource_group.rg.location
@@ -22,7 +23,7 @@ resource "azurerm_network_security_group" "nsg" {
   }
 }
 
-# Networking
+# Virtual Network
 resource "azurerm_virtual_network" "vnet" {
   name                = "vnet"
   address_space       = ["10.0.0.0/16"]
@@ -30,6 +31,7 @@ resource "azurerm_virtual_network" "vnet" {
   resource_group_name = azurerm_resource_group.rg.name
 }
 
+# Subnet
 resource "azurerm_subnet" "subnet" {
   name                 = "subnet"
   resource_group_name  = azurerm_resource_group.rg.name
@@ -37,6 +39,7 @@ resource "azurerm_subnet" "subnet" {
   address_prefixes     = ["10.0.1.0/24"]
 }
 
+# Public IP
 resource "azurerm_public_ip" "pip" {
   name                = "pip"
   location            = azurerm_resource_group.rg.location
@@ -44,12 +47,11 @@ resource "azurerm_public_ip" "pip" {
   allocation_method   = "Dynamic"
 }
 
+# Network Interface (NO NSG HERE)
 resource "azurerm_network_interface" "nic" {
   name                = "nic"
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
-
-  network_security_group_id = azurerm_network_security_group.nsg.id
 
   ip_configuration {
     name                          = "internal"
@@ -59,7 +61,13 @@ resource "azurerm_network_interface" "nic" {
   }
 }
 
-# VM (proven config)
+# ✅ CORRECT WAY: NSG association
+resource "azurerm_network_interface_security_group_association" "nsg_assoc" {
+  network_interface_id      = azurerm_network_interface.nic.id
+  network_security_group_id = azurerm_network_security_group.nsg.id
+}
+
+# VM (your proven config)
 resource "azurerm_linux_virtual_machine" "vm" {
   name                = var.vm_name
   location            = azurerm_resource_group.rg.location
@@ -82,6 +90,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
     storage_account_type = "Standard_LRS"
   }
 
+  # ✅ proven working image
   source_image_reference {
     publisher = "Canonical"
     offer     = "0001-com-ubuntu-server-jammy"
@@ -89,5 +98,6 @@ resource "azurerm_linux_virtual_machine" "vm" {
     version   = "latest"
   }
 
+  # ✅ containerd install via cloud-init
   custom_data = base64encode(file("cloud-init.yaml"))
 }
