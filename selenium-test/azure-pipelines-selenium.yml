@@ -1,0 +1,36 @@
+trigger: none
+
+pool:
+  name: higman-local-hyperv-linux-agent
+
+variables:
+  ACR_NAME: higmanacr12345
+  IMAGE_NAME: selenium-test
+
+steps:
+- checkout: self
+
+# ✅ Build image
+- task: Docker@2
+  displayName: Build and Push Selenium Container
+  inputs:
+    containerRegistry: 'local-dev-sub'
+    repository: $(ACR_NAME).azurecr.io/$(IMAGE_NAME)
+    command: buildAndPush
+    Dockerfile: 'selenium-test/Dockerfile'
+    tags: |
+      latest
+
+# ✅ Run container on VM
+- task: AzureCLI@2
+  displayName: Run Selenium Test on VM
+  inputs:
+    azureSubscription: 'local-dev-sub'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az vm run-command invoke \
+        --resource-group rg-vm-containerd \
+        --name vm-containerd-test \
+        --command-id RunShellScript \
+        --scripts "sudo nerdctl run --rm $(ACR_NAME).azurecr.io/$(IMAGE_NAME):latest"
