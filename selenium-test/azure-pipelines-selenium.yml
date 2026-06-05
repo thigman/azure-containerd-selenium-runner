@@ -12,7 +12,7 @@ variables:
 steps:
 - checkout: self
 
-# ✅ Step 1 — Build & Push container using ACR
+# ✅ STEP 1 — Build & Push Image in ACR
 - task: AzureCLI@2
   displayName: Build and Push Selenium Container
   inputs:
@@ -29,7 +29,8 @@ steps:
 
       echo "=== IMAGE BUILD COMPLETE ==="
 
-# ✅ Step 2 — Run container on VM + capture output
+
+# ✅ STEP 2 — Execute Container on VM
 - task: AzureCLI@2
   displayName: Run Selenium Tests on VM
   inputs:
@@ -37,6 +38,7 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
+
       echo "=== EXECUTING TEST CONTAINER ON VM ==="
 
       OUTPUT=$(az vm run-command invoke \
@@ -44,14 +46,21 @@ steps:
         --name $(VM_NAME) \
         --command-id RunShellScript \
         --scripts "
+
           echo '--- LOGIN WITH MANAGED IDENTITY ---'
           az login --identity
 
-          echo '--- LOGIN TO ACR ---'
-          az acr login --name $(ACR_NAME)
+          echo '--- GET ACR ACCESS TOKEN ---'
+          TOKEN=\$(az acr login --name $(ACR_NAME) --expose-token --query accessToken -o tsv)
+
+          echo '--- LOGIN TO ACR WITH NERDCTL ---'
+          echo \$TOKEN | sudo nerdctl login $(ACR_NAME).azurecr.io \
+            --username 00000000-0000-0000-0000-000000000000 \
+            --password-stdin
 
           echo '--- RUNNING TEST CONTAINER ---'
           sudo nerdctl run --rm $(ACR_NAME).azurecr.io/$(IMAGE_NAME):latest
+
         " \
         --query "value[0].message" \
         -o tsv)
@@ -62,10 +71,17 @@ steps:
       echo "=== EXTRACTING STDOUT ==="
       echo "$OUTPUT" | sed -n '/\[stdout\]/,$p'
 
-      echo "=== CHECKING FOR FAILURES ==="
+      echo "=== CHECKING FOR ERRORS ==="
 
+      # ❌ Fail if container could not pull
+      if echo "$OUTPUT" | grep -q "failed to resolve reference"; then
+        echo "❌ Container failed to run (ACR pull failed)"
+        exit 1
+      fi
+
+      # ❌ Fail if test suite reports failure
       if echo "$OUTPUT" | grep -q "TEST RUN FAILED"; then
-        echo "❌ Tests failed!"
+        echo "❌ Test failures detected"
         exit 1
       fi
 
