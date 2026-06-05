@@ -4,12 +4,20 @@ package_update: true
 packages:
   - containerd
   - wget
+  - curl
+  - apt-transport-https
+  - ca-certificates
+  - gnupg
 
 runcmd:
   - systemctl enable containerd
   - systemctl start containerd
 
-  # install nerdctl
+  # ✅ install Azure CLI
+  - |
+    curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+
+  # ✅ install nerdctl
   - |
     VERSION=1.7.6
     cd /tmp
@@ -17,7 +25,7 @@ runcmd:
     tar -xvf nerdctl-${VERSION}-linux-amd64.tar.gz
     mv nerdctl /usr/local/bin/
 
-  # install CNI plugins
+  # ✅ install CNI plugins
   - |
     mkdir -p /opt/cni/bin
     VERSION=v1.4.0
@@ -25,6 +33,6 @@ runcmd:
     wget https://github.com/containernetworking/plugins/releases/download/${VERSION}/cni-plugins-linux-amd64-${VERSION}.tgz
     tar -C /opt/cni/bin -xvf cni-plugins-linux-amd64-${VERSION}.tgz
 
-  # verify
+  # ✅ sanity check
+  - az --version || true
   - nerdctl version || true
-  - nerdctl run --rm hello-world || true
