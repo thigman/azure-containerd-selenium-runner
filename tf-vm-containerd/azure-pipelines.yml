@@ -16,29 +16,37 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     workingDirectory: $(System.DefaultWorkingDirectory)/tf-vm-containerd
-    addSpnToEnvironment: true
     inlineScript: |
-      echo "=== Installing Terraform ==="
+      set -e
 
-      wget https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+      echo "=== Install Terraform ==="
+      wget -q https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
       unzip -o terraform_${TF_VERSION}_linux_amd64.zip
       chmod +x terraform
-
       export PATH="$PWD:$PATH"
 
       terraform -version
 
-      echo "=== Setting ARM environment variables ==="
+      echo "=== Get Storage Account Key ==="
+      STORAGE_KEY=$(az storage account keys list \
+        --resource-group rg-tfstate \
+        --account-name higmantfstate \
+        --query "[0].value" -o tsv)
 
-      export ARM_CLIENT_ID="$servicePrincipalId"
-      export ARM_CLIENT_SECRET="$servicePrincipalKey"
-      export ARM_SUBSCRIPTION_ID="$subscriptionId"
-      export ARM_TENANT_ID="$tenantId"
+      if [ -z "$STORAGE_KEY" ]; then
+        echo "❌ STORAGE KEY NOT FOUND"
+        exit 1
+      fi
 
-      echo "ARM_CLIENT_ID prefix: ${ARM_CLIENT_ID:0:5}..."
+      echo "✅ Storage key retrieved"
 
-      echo "=== Terraform Init ==="
-      terraform init -reconfigure
+      echo "=== Terraform Init (FORCED backend config) ==="
+      terraform init -reconfigure \
+        -backend-config="resource_group_name=rg-tfstate" \
+        -backend-config="storage_account_name=higmantfstate" \
+        -backend-config="container_name=tfstate" \
+        -backend-config="key=vm-containerd.tfstate" \
+        -backend-config="access_key=${STORAGE_KEY}"
 
       echo "=== Terraform Apply ==="
       terraform apply -auto-approve
