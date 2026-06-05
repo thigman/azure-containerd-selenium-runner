@@ -4,7 +4,7 @@ pool:
   name: higman-local-hyperv-linux-agent
 
 variables:
-  LOCATION: eastus
+  LOCATION: westus3
 
 steps:
 - checkout: self
