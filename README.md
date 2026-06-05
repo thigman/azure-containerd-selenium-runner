@@ -50,48 +50,22 @@ Results returned to pipeline logs
 
 ## 🧠 Architecture Overview
 
-```
+```mermaid
+flowchart TD
+    A[Azure DevOps Pipeline] --> B[Azure Container Registry (ACR)]
+    B --> C[Azure Linux VM]
 
-┌────────────────────────────────────┐
-│ Azure DevOps Pipeline              │
-│------------------------------------│
-│ 1. Build container image           │
-│ 2. Push image to ACR               │
-│ 3. Execute on VM                   │
-└────────────────────────────────────┘
-                  ↓
-┌────────────────────────────────────┐
-│ Azure Container Registry (ACR)     │
-│------------------------------------│
-│ Stores container images            │
-└────────────────────────────────────┘
-                  ↓
-┌────────────────────────────────────┐
-│ Azure Linux VM                     │
-│------------------------------------│
-│ • containerd runtime               │
-│ • nerdctl CLI                      │
-│ • Managed Identity                 │
-│ • CNI networking                   │
-│                                    │
-│ Pulls and runs containers          │
-└────────────────────────────────────┘
-                  ↓
-┌────────────────────────────────────┐
-│ Selenium Test Container            │
-│------------------------------------│
-│ (.NET 8 + Chrome Headless)         │
-│                                    │
-│ Executes browser tests             │
-└────────────────────────────────────┘
-                  ↓
-┌────────────────────────────────────┐
-│ Pipeline Logs                      │
-│------------------------------------│
-│ Structured test output             │
-│ PASS / FAIL results                │
-└────────────────────────────────────┘
-```
+    C --> D[Selenium Test Container]
+    D --> E[Pipeline Logs]
+
+    A:::step
+    B:::step
+    C:::step
+    D:::step
+    E:::step
+
+    classDef step fill:#1f2937,color:#fff,stroke:#4b5563,stroke-width:1px
+``
 
 ---
 
