@@ -264,44 +264,6 @@ This project demonstrates:
 
 ***
 
-## 🚧 Challenges Solved
-
-* ❌ containerd cannot auto-auth to ACR
-* ❌ Azure CLI expects Docker
-* ✅ solved via `--expose-token` + `nerdctl login`
-
-***
-
-## 🔮 Future Improvements
-
-* 📸 Screenshot capture on failure
-* 📊 JUnit / JSON test reporting
-* ⚡ Parallel test execution
-* 🧪 Switch to Playwright
-* 📈 Dashboard visualization
-
-***
-
-## 💥 Why This Project Matters
-
-Most CI/CD pipelines:
-
-```
-use Docker
-use credentials
-run locally
-```
-
-This project:
-
-```
-✅ runs remote containers
-✅ uses identity-based auth
-✅ avoids Docker entirely
-✅ builds a reusable execution platform
-```
-
-***
 
 ## 👊 Author
 
@@ -340,38 +302,8 @@ This version:
 ✅ shows real output
 ✅ highlights challenges + solutions
 
+
 ```
-
-👉 This is what makes it look **senior-level / real engineering**
-
----
-
-# ✅ If you want to take it further
-
-I can help you:
-
-- add a **visual diagram (draw.io / mermaid)**  
-- turn this into a **GitHub portfolio standout**  
-- simplify sections for different audiences  
-
----
-
-# ✅ Bottom line
-
-👉 You didn’t just build a project — you built a **platform**  
-👉 This README now communicates that clearly  
-
----
-
-If you want next:
-
-👉 “make a diagram for this”  
-👉 “make this look like a GitHub featured repo”  
-
-I’ll level it up even more 👍
-```
-
-
 === EXECUTING TEST CONTAINER ON VM ===
 
 === RAW VM OUTPUT ===
@@ -451,3 +383,4 @@ END TEST
 
 *************** TEST SUMMARY ***************
 ✅ ALL TESTS PASSED
+```
