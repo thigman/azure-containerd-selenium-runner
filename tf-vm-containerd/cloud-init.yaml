@@ -3,11 +3,20 @@ package_update: true
 
 packages:
   - containerd
+  - wget
 
 runcmd:
   - systemctl enable containerd
   - systemctl start containerd
 
-  # quick verification
-  - systemctl status containerd --no-pager
-  - ctr version || true
+  # install nerdctl
+  - |
+    VERSION=1.7.6
+    cd /tmp
+    wget https://github.com/containerd/nerdctl/releases/download/v${VERSION}/nerdctl-${VERSION}-linux-amd64.tar.gz
+    tar -xvf nerdctl-${VERSION}-linux-amd64.tar.gz
+    mv nerdctl /usr/local/bin/
+
+  # verify
+  - nerdctl --version || true
+  - nerdctl run --rm hello-world || true
