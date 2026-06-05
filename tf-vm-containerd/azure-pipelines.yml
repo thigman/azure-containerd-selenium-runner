@@ -1,0 +1,38 @@
+trigger: none
+
+pool:
+  name: higman-local-hyperv-linux-agent
+
+variables:
+  TF_VERSION: "1.6.6"
+
+steps:
+- checkout: self
+
+# Install Terraform (lightweight)
+- script: |
+    wget https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+    unzip terraform_${TF_VERSION}_linux_amd64.zip
+    sudo mv terraform /usr/local/bin/
+    terraform -version
+  displayName: "Install Terraform"
+
+# Terraform init (uses your backend)
+- task: AzureCLI@2
+  displayName: "Terraform Init"
+  inputs:
+    azureSubscription: 'local-dev-sub'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      terraform init
+
+# Terraform apply
+- task: AzureCLI@2
+  displayName: "Terraform Apply"
+  inputs:
+    azureSubscription: 'local-dev-sub'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      terraform apply -auto-approve
