@@ -1,0 +1,27 @@
+azure-pipelines.ymltrigger: none
+
+pool:
+  name: higman-local-hyperv-linux-agent
+
+steps:
+- checkout: self
+
+- script: |
+    echo "Running on:"
+    uname -a
+    echo "User:"
+    whoami
+  displayName: "Basic Agent Info"
+
+- task: AzureCLI@2
+  displayName: "Test Azure Access"
+  inputs:
+    azureSubscription: 'local-dev-sub'   # <-- change if needed
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      echo "Logged into Azure"
+      az account show
+
+      echo "Listing resource groups..."
+      az group list --output table
