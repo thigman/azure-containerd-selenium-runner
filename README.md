@@ -49,7 +49,6 @@ Results returned to pipeline logs
 
 ## 🧠 Architecture Overview
 
-```
 
 ┌────────────────────────────────────┐
 │ Azure DevOps Pipeline              │
