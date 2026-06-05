@@ -15,7 +15,7 @@ This repo validates:
 
 ***
 
-```markdown
+
 # 🔥 Azure DevOps + Containerd + Selenium Test Runner (No Docker)
 
 A fully automated CI/CD system that builds, deploys, and executes Selenium browser tests inside containers — using **containerd (not Docker)**, **managed identity**, and **Azure DevOps pipelines**.
@@ -49,7 +49,7 @@ Results returned to pipeline logs
 
 ## 🧠 Architecture Overview
 
-
+```
 ┌────────────────────────────────────┐
 │ Azure DevOps Pipeline              │
 │------------------------------------│
